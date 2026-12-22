@@ -1,0 +1,16 @@
+{
+  "settings.duration_ms.label": "Anzeigedauer (ms)",
+  "settings.duration_ms.description": "Wie lange der Toast sichtbar bleibt.",
+  "settings.max_chars.label": "Max. Zeichen",
+  "settings.max_chars.description": "Clipboard-Text wird auf diese Länge gekürzt.",
+  "settings.show_image_preview.label": "Bildvorschau anzeigen",
+  "settings.show_image_preview.description": "Bei kopierten Bildern eine kleine Vorschau anzeigen.",
+  "settings.hide_sensitive.label": "Sensible Daten ausblenden",
+  "settings.hide_sensitive.description": "Wenn aktiv, werden sensible Zwischenablage-Inhalte (z. B. Passwortmanager) verborgen.",
+  "toast.copied_title": "In Zwischenablage kopiert",
+  "toast.image_title": "Bild kopiert",
+  "toast.preview_hint": "Kleine Vorschau",
+  "toast.sensitive_hidden": "Sensible Daten kopiert (Inhalt ausgeblendet)",
+  "toast.sensitive": "Sensible Daten kopiert",
+  "toast.image": "Bild kopiert"
+}

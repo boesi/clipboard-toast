@@ -1,0 +1,60 @@
+id          = "boesi/clipboard-toast"
+name        = "Clipboard Toast"
+version     = "1.0.0"
+plugin_api  = 36
+author      = "boesi"
+license     = "MIT"
+description = "Shows a two-line clipboard toast with optional image preview (no notification history)."
+icon        = "clipboard"
+tags        = ["utility", "service"]
+dependencies = ["wl-clipboard"]
+
+[[setting]]
+key             = "duration_ms"
+type            = "int"
+label_key       = "settings.duration_ms.label"
+description_key = "settings.duration_ms.description"
+default         = 3000
+min             = 500
+max             = 15000
+step            = 100
+
+[[setting]]
+key             = "max_chars"
+type            = "int"
+label_key       = "settings.max_chars.label"
+description_key = "settings.max_chars.description"
+default         = 120
+min             = 10
+max             = 1000
+step            = 10
+
+[[setting]]
+key             = "show_image_preview"
+type            = "bool"
+label_key       = "settings.show_image_preview.label"
+description_key = "settings.show_image_preview.description"
+default         = true
+
+[[setting]]
+key             = "hide_sensitive"
+type            = "bool"
+label_key       = "settings.hide_sensitive.label"
+description_key = "settings.hide_sensitive.description"
+default         = true
+
+[[service]]
+id    = "controller"
+entry = "controller.luau"
+
+[[layer]]
+id            = "toast"
+entry         = "toast.luau"
+layer         = "top"
+anchors       = ["top"]
+width         = 520
+height        = 0
+keyboard      = "none"
+click_through = true
+output        = "focused"
+visible       = false

@@ -1,0 +1,12 @@
+[[plugin]]
+id = "boesi/clipboard-toast"
+name = "Clipboard Toast"
+version = "1.0.0"
+author = "boesi"
+license = "MIT"
+icon = "clipboard"
+description = "Shows a two-line clipboard toast with optional image preview (no notification history)."
+deprecated = false
+plugin_api = 36
+tags = ["utility", "service"]
+dependencies = ["wl-clipboard"]
