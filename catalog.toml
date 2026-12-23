@@ -1,7 +1,7 @@
 [[plugin]]
 id = "boesi/clipboard-toast"
 name = "Clipboard Toast"
-version = "1.0.0"
+version = "1.0.1"
 author = "boesi"
 license = "MIT"
 icon = "clipboard"
