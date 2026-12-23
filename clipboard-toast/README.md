@@ -39,7 +39,7 @@ noctalia msg plugin boesi/clipboard-toast:controller all hide
 |---|---|---|---|
 | Display duration (ms) | int | 3000 | How long the toast stays visible (500-15000 ms). |
 | Max characters | int | 120 | Clipboard text is trimmed to this length (10-1000). |
-| Show image preview | bool | true | Show a small thumbnail when an image is copied. Requires `graphicsmagick` (`gm`) or `ffmpeg`. |
+| Show image preview | bool | true | Show an image preview when an image is copied. |
 | Hide sensitive content | bool | true | Mask sensitive clipboard contents (for example from password managers). |
 
 Notes:
@@ -50,7 +50,7 @@ Notes:
 ## Requirements
 
 - `wl-clipboard` (provides `wl-paste`; required for clipboard watching).
-- Optional: `graphicsmagick` (`gm`) or `ffmpeg` to create a small image thumbnail. If neither is available, the original image is used as the preview.
+- Recommended: `graphicsmagick` (`gm`) or `ffmpeg` to create a smaller image preview file. Without either tool, the original image is used and scaled by the UI.
 
 ## Behavior and privacy
 

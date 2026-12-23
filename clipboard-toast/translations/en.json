@@ -4,7 +4,7 @@
   "settings.max_chars.label": "Max characters",
   "settings.max_chars.description": "Clipboard text is trimmed to this length.",
   "settings.show_image_preview.label": "Show image preview",
-  "settings.show_image_preview.description": "Show a small thumbnail when an image is copied. Requires graphicsmagick (gm) or ffmpeg.",
+  "settings.show_image_preview.description": "Show an image preview when an image is copied.",
   "settings.hide_sensitive.label": "Hide sensitive content",
   "settings.hide_sensitive.description": "When enabled, sensitive clipboard contents (for example from password managers) are masked.",
   "toast.copied_title": "Copied to clipboard",
