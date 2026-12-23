@@ -34,6 +34,10 @@ local function get_hide_sensitive()
     return true
 end
 
+local function shell_quote(value)
+    return "'" .. string.gsub(value, "'", "'\\''") .. "'"
+end
+
 local function cleanup_preview()
     if last_preview ~= "" then
         noctalia.removeFile(last_preview)
@@ -84,7 +88,7 @@ local function start_stream()
     local hide_sensitive = get_hide_sensitive() and "1" or "0"
     local cmd = "CLIPBOARD_TOAST_SHOW_IMAGE=" .. show_image
         .. " CLIPBOARD_TOAST_HIDE_SENSITIVE=" .. hide_sensitive
-        .. " wl-paste --watch '" .. helper .. "'"
+        .. " wl-paste --watch " .. shell_quote(helper)
 
     -- wl-paste --watch emits one line per change: "state|text".
     -- The first event on startup is ignored (avoids a toast on load).
