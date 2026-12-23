@@ -5,6 +5,7 @@ local last_shown = 0
 local last_key = nil
 local last_preview = ""
 local first = true
+local helper_path = nil
 
 local function get_max_chars()
     local v = noctalia.getConfig("max_chars")
@@ -84,11 +85,12 @@ local function start_stream()
     end
 
     local helper = plugin_dir .. "/clipboard-line.sh"
+    helper_path = helper
     local show_image = get_show_image() and "1" or "0"
     local hide_sensitive = get_hide_sensitive() and "1" or "0"
-    local cmd = "CLIPBOARD_TOAST_SHOW_IMAGE=" .. show_image
+    local cmd = "sh " .. shell_quote(helper) .. " --cleanup && CLIPBOARD_TOAST_SHOW_IMAGE=" .. show_image
         .. " CLIPBOARD_TOAST_HIDE_SENSITIVE=" .. hide_sensitive
-        .. " wl-paste --watch " .. shell_quote(helper)
+        .. " wl-paste --watch sh " .. shell_quote(helper)
 
     -- wl-paste --watch emits one line per change: "state|text".
     -- The first event on startup is ignored (avoids a toast on load).
@@ -147,6 +149,13 @@ local function start_stream()
 
         show(msg, preview)
     end)
+end
+
+function onExit()
+    cleanup_preview()
+    if helper_path ~= nil then
+        noctalia.runAsync({ "sh", helper_path, "--cleanup" })
+    end
 end
 
 start_stream()

@@ -57,7 +57,7 @@ Notes:
 - Runs `wl-paste --watch` to receive clipboard changes. No network access.
 - Reads clipboard content to build the preview. Text is normalized to a single line and trimmed.
 - Sensitive clipboard offers (`x-kde-passwordManagerHint`) are not shown when "Hide sensitive content" is enabled.
-- For image previews, a temporary PNG is written to `$XDG_RUNTIME_DIR` (`0600`) and removed when the toast hides or the next copy arrives.
+- For image previews, a temporary PNG is written under `$XDG_RUNTIME_DIR/boesi-clipboard-toast/` with owner-only access. The active preview is removed when the toast hides; stale files are cleaned when the service starts or exits. The directory is limited to this plugin's preview files.
 - No notification history entry is created.
 
 ## License
