@@ -52,6 +52,20 @@ Notes:
 - `wl-clipboard` (provides `wl-paste`; required for clipboard watching).
 - Recommended: `graphicsmagick` (`gm`) or `ffmpeg` to create a smaller image preview file. Without either tool, the original image is used and scaled by the UI.
 
+## Development
+
+Run the automated tests:
+
+```sh
+./tests/run.sh
+```
+
+Validate the plugin manifest with Noctalia:
+
+```sh
+noctalia plugins lint .
+```
+
 ## Behavior and privacy
 
 - Runs `wl-paste --watch` to receive clipboard changes. No network access.
