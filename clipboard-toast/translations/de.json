@@ -4,7 +4,7 @@
   "settings.max_chars.label": "Max. Zeichen",
   "settings.max_chars.description": "Clipboard-Text wird auf diese Länge gekürzt.",
   "settings.show_image_preview.label": "Bildvorschau anzeigen",
-  "settings.show_image_preview.description": "Bei kopierten Bildern eine kleine Vorschau anzeigen.",
+  "settings.show_image_preview.description": "Bei kopierten Bildern eine kleine Vorschau anzeigen. Benötigt graphicsmagick (gm) oder ffmpeg.",
   "settings.hide_sensitive.label": "Sensible Daten ausblenden",
   "settings.hide_sensitive.description": "Wenn aktiv, werden sensible Zwischenablage-Inhalte (z. B. Passwortmanager) verborgen.",
   "toast.copied_title": "In Zwischenablage kopiert",
