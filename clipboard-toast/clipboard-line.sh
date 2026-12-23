@@ -3,7 +3,19 @@
 # state = data | sensitive | image ; empty output = no toast.
 
 runtime_dir=${XDG_RUNTIME_DIR:-/tmp}
+preview_dir="$runtime_dir/boesi-clipboard-toast"
 umask 077
+
+cleanup_previews() {
+    for f in "$preview_dir"/clipboard-toast-preview-*; do
+        [ -f "$f" ] && rm -f "$f"
+    done
+}
+
+if [ "$1" = "--cleanup" ]; then
+    cleanup_previews
+    exit 0
+fi
 
 # Settings (passed as environment variables by the plugin).
 show_image=${CLIPBOARD_TOAST_SHOW_IMAGE:-1}
@@ -44,14 +56,15 @@ if [ -n "$mime" ]; then
 
     # New path per copy (cache busting for ui.image).
     ts=$(date +%s%N)
-    preview="$runtime_dir/clipboard-toast-preview-$ts.png"
+    preview_dir="$runtime_dir/boesi-clipboard-toast"
+    if ! mkdir -p "$preview_dir"; then
+        printf 'image|0\n'
+        exit 0
+    fi
+    chmod 700 "$preview_dir" 2>/dev/null || true
+    preview="$preview_dir/clipboard-toast-preview-$ts-$$.png"
     tmp="$preview.tmp.$$"
     thumb="$preview.thumb.$$"
-
-    # Clean up old previews.
-    for f in "$runtime_dir"/clipboard-toast-preview-*.png "$runtime_dir"/clipboard-toast-preview.png; do
-        [ -f "$f" ] && rm -f "$f"
-    done
 
     if wl-paste -t "$mime" > "$tmp" 2>/dev/null && [ -s "$tmp" ]; then
         # Create a small preview (display is 104x72, 2x for sharpness).

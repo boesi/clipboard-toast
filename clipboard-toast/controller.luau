@@ -4,7 +4,7 @@ local hide_at = 0
 local last_shown = 0
 local last_key = nil
 local last_preview = ""
-local first = true
+local helper_path = nil
 
 local function get_max_chars()
     local v = noctalia.getConfig("max_chars")
@@ -32,6 +32,10 @@ local function get_hide_sensitive()
     local v = noctalia.getConfig("hide_sensitive")
     if v == false then return false end
     return true
+end
+
+local function shell_quote(value)
+    return "'" .. string.gsub(value, "'", "'\\''") .. "'"
 end
 
 local function cleanup_preview()
@@ -80,14 +84,14 @@ local function start_stream()
     end
 
     local helper = plugin_dir .. "/clipboard-line.sh"
+    helper_path = helper
     local show_image = get_show_image() and "1" or "0"
     local hide_sensitive = get_hide_sensitive() and "1" or "0"
-    local cmd = "CLIPBOARD_TOAST_SHOW_IMAGE=" .. show_image
+    local cmd = "sh " .. shell_quote(helper) .. " --cleanup && CLIPBOARD_TOAST_SHOW_IMAGE=" .. show_image
         .. " CLIPBOARD_TOAST_HIDE_SENSITIVE=" .. hide_sensitive
-        .. " wl-paste --watch '" .. helper .. "'"
+        .. " wl-paste --watch sh " .. shell_quote(helper)
 
-    -- wl-paste --watch emits one line per change: "state|text".
-    -- The first event on startup is ignored (avoids a toast on load).
+    -- wl-paste --watch emits one line per new clipboard selection: "state|text".
     noctalia.runStream(cmd, function(line)
         if line == "" then return end
 
@@ -95,12 +99,6 @@ local function start_stream()
         local preview = ""
         if state == "image" and text and text ~= "1" and text ~= "0" then
             preview = text
-        end
-
-        if first then
-            first = false
-            if preview ~= "" then noctalia.removeFile(preview) end
-            return
         end
 
         if state == "nil" or state == "clear" then
@@ -143,6 +141,13 @@ local function start_stream()
 
         show(msg, preview)
     end)
+end
+
+function onExit()
+    cleanup_preview()
+    if helper_path ~= nil then
+        noctalia.runAsync({ "sh", helper_path, "--cleanup" })
+    end
 end
 
 start_stream()
