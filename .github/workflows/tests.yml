@@ -17,7 +17,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Check out repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Lint shell scripts
         run: shellcheck clipboard-toast/clipboard-line.sh clipboard-toast/tests/run.sh
@@ -32,7 +32,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Check out repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Lint plugin with Noctalia
         run: |
@@ -51,7 +51,7 @@ jobs:
       NOCTALIA_TYPES_REF: d970c00ad135fa53a81576964180883dc93db920
     steps:
       - name: Check out repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Download luau-lsp and Noctalia type definitions
         run: |
