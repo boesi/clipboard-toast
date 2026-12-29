@@ -2,5 +2,47 @@
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
   "extends": [
     "config:recommended"
+  ],
+  "customManagers": [
+    {
+      "customType": "regex",
+      "description": "Track pinned luau-lsp release version in GitHub Actions",
+      "managerFilePatterns": [
+        "/^\\.github/workflows/tests\\.yml$/"
+      ],
+      "matchStrings": [
+        "LUAU_LSP_VERSION:\\s*(?<currentValue>[0-9]+\\.[0-9]+\\.[0-9]+)"
+      ],
+      "depNameTemplate": "JohnnyMorganz/luau-lsp",
+      "datasourceTemplate": "github-releases"
+    },
+    {
+      "customType": "regex",
+      "description": "Track pinned noctalia.d.luau commit SHA from official-plugins",
+      "managerFilePatterns": [
+        "/^\\.github/workflows/tests\\.yml$/"
+      ],
+      "matchStrings": [
+        "NOCTALIA_TYPES_REF:\\s*(?<currentDigest>[a-f0-9]{40})"
+      ],
+      "packageNameTemplate": "https://github.com/noctalia-dev/official-plugins.git",
+      "depNameTemplate": "noctalia-dev/official-plugins",
+      "currentValueTemplate": "main",
+      "datasourceTemplate": "git-refs"
+    }
+  ],
+  "packageRules": [
+    {
+      "description": "Limit official-plugins digest updates because main also receives unrelated catalog commits",
+      "matchDatasources": [
+        "git-refs"
+      ],
+      "matchDepNames": [
+        "noctalia-dev/official-plugins"
+      ],
+      "schedule": [
+        "before 6am on Monday"
+      ]
+    }
   ]
 }

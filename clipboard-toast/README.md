@@ -5,7 +5,7 @@ A Noctalia plugin that shows a small two-line toast whenever the clipboard chang
 | Field | Value |
 |---|---|
 | Plugin ID | `boesi/clipboard-toast` |
-| Version | 1.0.0 |
+| Version | 1.0.1 |
 | Author | boesi |
 | License | MIT |
 
@@ -54,17 +54,21 @@ Notes:
 
 ## Development
 
-Run the automated tests:
+Run the automated tests from the repository root:
 
 ```sh
-./tests/run.sh
+./clipboard-toast/tests/run.sh
 ```
 
-Validate the plugin manifest with Noctalia:
+Validate the plugin manifest with Noctalia from the repository root:
 
 ```sh
-noctalia plugins lint .
+noctalia plugins lint ./clipboard-toast
 ```
+
+From inside the `clipboard-toast/` directory, use `./tests/run.sh` and `noctalia plugins lint .` instead.
+
+The test suite checks `clipboard-line.sh` with stubbed tools as well as version consistency across `plugin.toml`, `README.md`, and (when present at the repository root) `catalog.toml`.
 
 ## Behavior and privacy
 

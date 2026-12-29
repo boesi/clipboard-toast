@@ -19,5 +19,53 @@ jobs:
       - name: Check out repository
         uses: actions/checkout@v4
 
+      - name: Lint shell scripts
+        run: shellcheck clipboard-toast/clipboard-line.sh clipboard-toast/tests/run.sh
+
       - name: Run clipboard toast tests
         run: ./clipboard-toast/tests/run.sh
+
+  # Runs against the current Arch Linux release of noctalia; slower than the
+  # shell test job because it pulls the container and package on each run.
+  plugin-lint:
+    name: Noctalia plugin lint
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Lint plugin with Noctalia
+        run: |
+          docker run --rm \
+            -v "$GITHUB_WORKSPACE:/work:ro" \
+            -w /work \
+            archlinux:latest \
+            sh -eu -c 'pacman -Syu --noconfirm noctalia && noctalia plugins lint ./clipboard-toast'
+
+  luau-analyze:
+    name: Luau static analysis
+    runs-on: ubuntu-latest
+    env:
+      LUAU_LSP_VERSION: 1.71.0
+      LUAU_LSP_SHA256: 8da6ed202c577bca5907ba40d43eb8f50c8807f427a866622c8831fdc11418c2
+      NOCTALIA_TYPES_REF: d970c00ad135fa53a81576964180883dc93db920
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Download luau-lsp and Noctalia type definitions
+        run: |
+          curl -fsSL -o "$RUNNER_TEMP/luau-lsp.zip" \
+            "https://github.com/JohnnyMorganz/luau-lsp/releases/download/${LUAU_LSP_VERSION}/luau-lsp-linux-x86_64.zip"
+          echo "${LUAU_LSP_SHA256}  ${RUNNER_TEMP}/luau-lsp.zip" | sha256sum -c -
+          unzip -oq "$RUNNER_TEMP/luau-lsp.zip" -d "$RUNNER_TEMP/luau-lsp"
+          curl -fsSL -o "$RUNNER_TEMP/noctalia.d.luau" \
+            "https://raw.githubusercontent.com/noctalia-dev/official-plugins/${NOCTALIA_TYPES_REF}/noctalia.d.luau"
+
+      - name: Run luau-lsp analyze
+        run: |
+          "$RUNNER_TEMP/luau-lsp/luau-lsp" analyze \
+            --platform=standard \
+            --definitions="@noctalia=${RUNNER_TEMP}/noctalia.d.luau" \
+            clipboard-toast/controller.luau \
+            clipboard-toast/toast.luau
