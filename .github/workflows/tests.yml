@@ -19,5 +19,25 @@ jobs:
       - name: Check out repository
         uses: actions/checkout@v4
 
+      - name: Lint shell scripts
+        run: shellcheck clipboard-toast/clipboard-line.sh clipboard-toast/tests/run.sh
+
       - name: Run clipboard toast tests
         run: ./clipboard-toast/tests/run.sh
+
+  # Runs against the current Arch Linux release of noctalia; slower than the
+  # shell test job because it pulls the container and package on each run.
+  plugin-lint:
+    name: Noctalia plugin lint
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Lint plugin with Noctalia
+        run: |
+          docker run --rm \
+            -v "$GITHUB_WORKSPACE:/work:ro" \
+            -w /work \
+            archlinux:latest \
+            sh -eu -c 'pacman -Syu --noconfirm noctalia && noctalia plugins lint ./clipboard-toast'

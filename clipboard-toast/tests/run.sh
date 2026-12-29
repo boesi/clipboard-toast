@@ -2,7 +2,7 @@
 # Black-box tests for clipboard-line.sh using stub wl-paste and image tools.
 set -eu
 
-script_dir=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
+script_dir=$(CDPATH='' cd -- "$(dirname -- "$0")" && pwd)
 plugin_dir=$(dirname -- "$script_dir")
 helper="$plugin_dir/clipboard-line.sh"
 tmp=$(mktemp -d "${TMPDIR:-/tmp}/clipboard-toast-tests.XXXXXX")
@@ -109,6 +109,64 @@ if [ ! -e "$tmp/runtime/boesi-clipboard-toast/unrelated.png" ]; then
     cleanup_result=no:no
 fi
 check 'cleanup removes only plugin preview files' no:yes "$cleanup_result"
+
+read_toml_value() {
+    awk -F '=' -v key="$2" '
+        $1 ~ "^[[:space:]]*" key "[[:space:]]*$" {
+            val = substr($0, index($0, "=") + 1)
+            gsub(/^[[:space:]]*"|"[[:space:]]*$/, "", val)
+            print val
+            exit
+        }
+    ' "$1"
+}
+
+read_catalog_version() {
+    awk -F '=' -v target_id="$2" '
+        /^[[:space:]]*\[\[plugin\]\][[:space:]]*$/ {
+            if (in_block && id == target_id && ver != "") {
+                print ver
+                found = 1
+                exit
+            }
+            in_block = 1
+            id = ""
+            ver = ""
+            next
+        }
+        in_block && $1 ~ /^[[:space:]]*id[[:space:]]*$/ {
+            val = substr($0, index($0, "=") + 1)
+            gsub(/^[[:space:]]*"|"[[:space:]]*$/, "", val)
+            id = val
+        }
+        in_block && $1 ~ /^[[:space:]]*version[[:space:]]*$/ {
+            val = substr($0, index($0, "=") + 1)
+            gsub(/^[[:space:]]*"|"[[:space:]]*$/, "", val)
+            ver = val
+        }
+        END {
+            if (!found && in_block && id == target_id && ver != "") {
+                print ver
+            }
+        }
+    ' "$1"
+}
+
+plugin_id=$(read_toml_value "$plugin_dir/plugin.toml" id)
+plugin_version=$(read_toml_value "$plugin_dir/plugin.toml" version)
+readme_version=$(awk -F '|' '/^\|[[:space:]]*Version[[:space:]]*\|/ { val = $3; gsub(/^[[:space:]]+|[[:space:]]+$/, "", val); print val; exit }' "$plugin_dir/README.md")
+
+check 'plugin.toml defines a version' yes "$([ -n "$plugin_version" ] && printf yes || printf no)"
+check 'README version matches plugin.toml' "$plugin_version" "$readme_version"
+
+repo_root=$(dirname -- "$plugin_dir")
+catalog="$repo_root/catalog.toml"
+if [ -f "$catalog" ]; then
+    catalog_version=$(read_catalog_version "$catalog" "$plugin_id")
+    if [ -n "$catalog_version" ]; then
+        check 'catalog.toml version matches plugin.toml' "$plugin_version" "$catalog_version"
+    fi
+fi
 
 printf '\n%d passed, %d failed\n' "$passed" "$failed"
 [ "$failed" -eq 0 ]
